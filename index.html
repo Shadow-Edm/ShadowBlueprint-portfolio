@@ -1,13 +1,57 @@
 <!doctype html>
-<html lang="en">
+<html lang="fr">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/shadowblueprint.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>portfolio</title>
+    <title>Portfolio Edmond Daryl Djiaha — Développeur Web et Mobile FullStack</title>
+    <!-- Balises SEO principales -->
+    <meta 
+      name="description" 
+      content="Portfolio officiel d'Edmond Daryl Djiaha, Développeur Web et Mobile FullStack spécialisé en React, Laravel et Flutter. Découvrez mes projets et réalisations." 
+    />
+    <meta name="author" content="Edmond Daryl Djiaha" />
+    <link rel="canonical" href="https://djiahadev.me" />
+    <!-- Open Graph (pour un bel aperçu sur LinkedIn, WhatsApp, X) -->
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://djiahadev.me" />
+    <meta property="og:title" content="Edmond Daryl Djiaha — Développeur Web et Mobile FullStack" />
+    <meta 
+      property="og:description" 
+      content="Portfolio d'Edmond Daryl Djiaha (React, Laravel, Flutter). Création d'applications web et mobiles performantes." 
+    />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Person",
+        "name": "Edmond Daryl Djiaha",
+        "alternateName": ["Djiaha", "Edmond Djiaha", "Daryl Djiaha"],
+        "url": "https://djiahadev.me",
+        "jobTitle": "Développeur Web et Mobile FullStack",
+        "knowsAbout": ["React.js", "Laravel", "Flutter", "Développement Web", "Développement Mobile"],
+        "address": {
+          "@type": "PostalAddress",
+          "addressLocality": "Douala",
+          "addressCountry": "CM"
+        },
+        "sameAs": [
+          "https://www.linkedin.com/in/edmond-daryl-djiaha-21897a334/",
+          "https://github.com/Shadow-Edm/"
+        ]
+      }
+    </script>
+    <script>
+      (function () {
+        try {
+          var theme = localStorage.getItem('theme')
+          if (theme === 'dark') document.documentElement.classList.add('dark')
+        } catch (e) {}
+      })()
+    </script>
   </head>
   <body>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>
+

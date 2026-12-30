@@ -1,4 +1,5 @@
 import ShadowBlueprintIcon from './ShadowBlueprintIcon'
+import { Link } from 'react-router'
 
 function Hero() {
   return (
@@ -79,38 +80,33 @@ function Hero() {
 
           {/* Boutons */}
           <div className="mt-8 flex flex-col gap-4 sm:flex-row">
-
-            <a
-              href="#projets"
+            <Link
+              to="/projects"
               className="rounded-lg bg-blue-600 px-6 py-3 text-center text-sm font-semibold text-white transition hover:bg-blue-700 hover:shadow-lg hover:shadow-blue-600/20"
             >
               Voir mes projets
-            </a>
+            </Link>
 
-            <a
-              href="#contact"
+            <Link
+              to="/contact"
               className="rounded-lg border border-slate-700 px-6 py-3 text-center text-sm font-semibold text-slate-200 transition hover:border-slate-500 hover:bg-slate-900"
             >
               Me contacter
-            </a>
-            
-            <a
-              href="/cv"
+            </Link>
+
+            <Link
+              to="/cv"
               className="rounded-xl border border-slate-300 bg-white px-6 py-3 text-center font-semibold text-slate-700 transition hover:border-blue-600 hover:text-blue-600"
             >
               Voir mon CV
-            </a>
+            </Link>
 
-            <a
-              href="/cv.pdf"
-              download
-              target="_blank"
-              rel="noopener noreferrer"
+            <Link
+              to="/cv?print=1"
               className="rounded-xl border border-slate-700 px-6 py-3 text-center font-semibold text-slate-300 transition hover:bg-slate-900 hover:text-white"
             >
               Télécharger PDF
-            </a>
-
+            </Link>
           </div>
 
         </div>

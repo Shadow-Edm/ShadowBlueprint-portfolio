@@ -1,40 +1,31 @@
-import Navbar from './components/Navbar'
-import Hero from './components/Hero'
-import About from './components/About'
-import Skills from './components/Skills'
-import Projects from './components/Projects'
-import Education from './components/Education'
-import Contact from './components/Contact'
-import Footer from './components/Footer'
+import { BrowserRouter, Routes, Route } from 'react-router'
+import MainLayout from './components/MainLayout'
+import ScrollToTop from './components/ScrollToTop'
+import HomePage from './pages/HomePage'
+import AboutPage from './pages/AboutPage'
+import ProjectsPage from './pages/ProjectsPage'
+import ContactPage from './pages/ContactPage'
 import CV from './pages/CV'
 
-function Portfolio() {
-  return (
-    <>
-      <Navbar />
-
-      <main>
-        <Hero />
-        <About />
-        <Skills />
-        <Projects />
-        <Education />
-        <Contact />
-      </main>
-
-      <Footer />
-    </>
-  )
-}
-
 function App() {
-  const isCVPage = window.location.pathname === '/cv'
+  return (
+    <BrowserRouter>
+      <ScrollToTop />
 
-  if (isCVPage) {
-    return <CV />
-  }
+      <Routes>
+        {/* Pages avec Navbar + Footer */}
+        <Route element={<MainLayout />}>
+          <Route path="/" element={<HomePage />} />
+          <Route path="/about" element={<AboutPage />} />
+          <Route path="/projects" element={<ProjectsPage />} />
+          <Route path="/contact" element={<ContactPage />} />
+        </Route>
 
-  return <Portfolio />
+        {/* Page CV : layout dédié, pas de Navbar/Footer du site */}
+        <Route path="/cv" element={<CV />} />
+      </Routes>
+    </BrowserRouter>
+  )
 }
 
 export default App

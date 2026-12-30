@@ -57,7 +57,7 @@ function ShadowBlueprintIcon({ size = 40 }) {
             />
 
             {/* Diagonale principale */}
-            <path
+            <path 
                 d="M 150 362 L 362 150"
                 strokeWidth="10"
                 strokeLinecap="round"

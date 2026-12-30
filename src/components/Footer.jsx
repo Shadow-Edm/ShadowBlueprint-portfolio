@@ -1,4 +1,5 @@
 import ShadowBlueprintIcon from './ShadowBlueprintIcon'
+import { Link } from 'react-router'
 
 function Footer() {
   const currentYear = new Date().getFullYear()
@@ -15,17 +16,12 @@ function Footer() {
           <div>
 
             {/* Logo */}
-            <a
-              href="#accueil"
-              className="flex items-center gap-0 text-xl font-bold tracking-tight text-slate-000"
-            >
+            <Link to="/" className="flex items-center gap-0 text-xl font-bold tracking-tight text-slate-000">
               <ShadowBlueprintIcon size={38} />
-                                
               <span className="text-blue-600">&lt;</span>
-                ShadowBlueprint
+              ShadowBlueprint
               <span className="text-blue-600">/&gt;</span>
-                                
-            </a>
+            </Link>
 
             <p className="mt-4 max-w-sm text-sm leading-6 text-slate-400">
               Développeur logiciel passionné par la création
@@ -42,61 +38,12 @@ function Footer() {
             </h3>
 
             <ul className="mt-4 space-y-3 text-sm">
-
-              <li>
-                <a
-                  href="#accueil"
-                  className="transition hover:text-white"
-                >
-                  Accueil
-                </a>
-              </li>
-
-              <li>
-                <a
-                  href="#apropos"
-                  className="transition hover:text-white"
-                >
-                  À propos
-                </a>
-              </li>
-
-              <li>
-                <a
-                  href="#competences"
-                  className="transition hover:text-white"
-                >
-                  Compétences
-                </a>
-              </li>
-
-              <li>
-                <a
-                  href="#projets"
-                  className="transition hover:text-white"
-                >
-                  Projets
-                </a>
-              </li>
-
-              <li>
-                <a
-                  href="#formation"
-                  className="transition hover:text-white"
-                >
-                  Formation
-                </a>
-              </li>
-
-              <li>
-                <a
-                  href="#contact"
-                  className="transition hover:text-white"
-                >
-                  Contact
-                </a>
-              </li>
-
+              <li><Link to="/" className="transition hover:text-white">Accueil</Link></li>
+              <li><Link to="/about" className="transition hover:text-white">À propos</Link></li>
+              <li><Link to="/about#competences" className="transition hover:text-white">Compétences</Link></li>
+              <li><Link to="/projects" className="transition hover:text-white">Projets</Link></li>
+              <li><Link to="/about#formation" className="transition hover:text-white">Formation</Link></li>
+              <li><Link to="/contact" className="transition hover:text-white">Contact</Link></li>
             </ul>
 
           </div>
@@ -126,20 +73,20 @@ function Footer() {
               </a>
 
               <a
-                href="#"
+                href="https://www.linkedin.com/in/edmond-daryl-djiaha-21897a334/"
                 aria-label="LinkedIn"
                 className="flex h-10 w-10 items-center justify-center rounded-lg border border-slate-700 text-sm font-bold text-slate-300 transition hover:border-blue-500 hover:bg-blue-500 hover:text-white"
               >
                 in
               </a>
 
-              <a
-                href="#contact"
+              <Link
+                to="/contact"
                 aria-label="Me contacter"
                 className="flex h-10 w-10 items-center justify-center rounded-lg border border-slate-700 text-sm font-bold text-slate-300 transition hover:border-blue-500 hover:bg-blue-500 hover:text-white"
               >
                 @
-              </a>
+              </Link>
 
             </div>
 

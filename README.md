@@ -1,6 +1,6 @@
 # <ShadowBlueprint/> — Portfolio
 
-Portfolio personnel de **Djaha Edmond Daryl**, développeur logiciel basé à Douala, Cameroun.
+Portfolio personnel de **Djiaha Edmond Daryl**, développeur logiciel basé à Douala, Cameroun.
 
 Ce portfolio a été conçu pour présenter mon parcours, mes compétences techniques, mes projets réalisés ainsi que mon CV et mes informations de contact.
 
