@@ -4,17 +4,12 @@ import { toolboxData } from '../data/toolboxData'
 import { useTheme } from '../context/ThemeContext'
 
 const nodeDescriptions = {
-  // Nœud central
   stack: 'Vue d’ensemble de ma stack technique. Clique sur une technologie pour en savoir plus.',
-
-  // Catégories
   frontend: 'Technologies pour construire des interfaces utilisateur modernes et réactives.',
   backend: 'Technologies pour construire des applications côté serveur et des API robustes.',
   mobile: 'Technologies pour développer des applications mobiles multiplateformes.',
   db: 'Systèmes de gestion de bases de données relationnelles.',
   tools: 'Outils de développement, de versioning, de test et de déploiement.',
-
-  // Technologies
   react: 'Bibliothèque JavaScript pour construire des interfaces utilisateur interactives.',
   tailwind: 'Framework CSS utility-first pour créer des designs modernes et responsives.',
   bootstrap: 'Framework CSS avec composants préconstruits et grille responsive.',
@@ -38,6 +33,11 @@ const NODE_RADIUS = {
   tech: 12,
 }
 
+// Paramètres orbitaux — ajuste ces valeurs pour changer le rendu
+const CATEGORY_RADIUS = 200   // distance des catégories au centre
+const ORBIT_RADIUS = 90       // rayon des orbites autour de chaque catégorie
+const ORBIT_SPEED = 0.012     // vitesse angulaire (radians / tick)
+
 function ToolboxGraph() {
   const { theme } = useTheme()
   const [selectedNode, setSelectedNode] = useState(null)
@@ -45,67 +45,68 @@ function ToolboxGraph() {
   const graphRef = useRef()
   const imageCache = useRef({})
 
-  // Clone des données + épinglage du nœud central
   const graphData = useMemo(() => {
     const cloned = {
-        nodes: toolboxData.nodes.map((n) => ({ ...n })),
-        links: toolboxData.links.map((l) => ({ ...l })),
+      nodes: toolboxData.nodes.map((n) => ({ ...n })),
+      links: toolboxData.links.map((l) => ({ ...l })),
     }
+    const parentOf = new Map()
 
-    // 1) Nœud central fixé à l'origine
+    // Nœud central épinglé à l'origine
     const central = cloned.nodes.find((n) => n.group === 'central')
     if (central) {
-        central.fx = 0
-        central.fy = 0
-        central.x = 0
-        central.y = 0
+      central.fx = 0
+      central.fy = 0
+      central.x = 0
+      central.y = 0
     }
 
-    // 2) Catégories : anneau fixe autour du centre
-    const CATEGORY_RADIUS = 190
+    // Catégories épinglées sur un anneau
     const categories = cloned.nodes.filter((n) => n.group === 'category')
     categories.forEach((cat, i) => {
-        const angle = (i / categories.length) * 2 * Math.PI - Math.PI / 2
-        cat.fx = Math.cos(angle) * CATEGORY_RADIUS
-        cat.fy = Math.sin(angle) * CATEGORY_RADIUS
-        cat.x = cat.fx
-        cat.y = cat.fy
+      const angle = (i / categories.length) * 2 * Math.PI - Math.PI / 2
+      cat.fx = Math.cos(angle) * CATEGORY_RADIUS
+      cat.fy = Math.sin(angle) * CATEGORY_RADIUS
+      cat.x = cat.fx
+      cat.y = cat.fy
     })
 
-    // 3) Map tech → catégorie parente
-    const parentOf = new Map()
+    // Map tech → catégorie parente
     cloned.links.forEach((link) => {
-        const s = cloned.nodes.find((n) => n.id === link.source)
-        const t = cloned.nodes.find((n) => n.id === link.target)
-        if (!s || !t) return
-        if (s.group === 'category' && t.group === 'tech') parentOf.set(t.id, s)
-        if (t.group === 'category' && s.group === 'tech') parentOf.set(s.id, t)
+      const s = cloned.nodes.find((n) => n.id === link.source)
+      const t = cloned.nodes.find((n) => n.id === link.target)
+      if (!s || !t) return
+      if (s.group === 'category' && t.group === 'tech') parentOf.set(t.id, s)
+      if (t.group === 'category' && s.group === 'tech') parentOf.set(s.id, t)
     })
 
-    // 4) Technologies : pré-positionnées en cercle autour de leur parent
-    const ORBIT_RADIUS = 78
-    const grouped = new Map()
+    // Technologies : positions initiales sur leur orbite
+    const techsByParent = new Map()
     cloned.nodes
-        .filter((n) => n.group === 'tech')
-        .forEach((tech) => {
+      .filter((n) => n.group === 'tech')
+      .forEach((tech) => {
         const parent = parentOf.get(tech.id)
         if (!parent) return
-        if (!grouped.has(parent.id)) grouped.set(parent.id, [])
-        grouped.get(parent.id).push(tech)
-        })
+        if (!techsByParent.has(parent.id)) techsByParent.set(parent.id, [])
+        techsByParent.get(parent.id).push(tech)
+      })
 
-    grouped.forEach((techs, parentId) => {
-        const parent = cloned.nodes.find((n) => n.id === parentId)
-        if (!parent) return
-        techs.forEach((tech, i) => {
-        const angle = (i / techs.length) * 2 * Math.PI
+    techsByParent.forEach((group, parentId) => {
+      const parent = cloned.nodes.find((n) => n.id === parentId)
+      if (!parent) return
+      group.forEach((tech, i) => {
+        const angle = (i / group.length) * 2 * Math.PI
+        tech.orbitAngle = angle
+        tech.orbitSpeed = ORBIT_SPEED
         tech.x = parent.fx + Math.cos(angle) * ORBIT_RADIUS
         tech.y = parent.fy + Math.sin(angle) * ORBIT_RADIUS
-        })
+        tech.fx = tech.x
+        tech.fy = tech.y
+      })
     })
 
-    return cloned
-    }, [])
+    return { nodes: cloned.nodes, links: cloned.links, parentOf }
+  }, [])
 
   // Préchargement des logos
   useEffect(() => {
@@ -116,7 +117,7 @@ function ToolboxGraph() {
     const onDone = () => {
       loaded += 1
       if (loaded === imgNodes.length && graphRef.current) {
-        graphRef.current.d3ReheatSimulation()
+        graphRef.current.refresh?.()
       }
     }
 
@@ -126,103 +127,51 @@ function ToolboxGraph() {
         imageCache.current[node.id] = img
         onDone()
       }
-      img.onerror = () => onDone()
+      img.onerror = onDone
       img.src = node.img
     })
   }, [graphData])
 
-  // Configuration des forces pour un rendu orbital
+  // Garder la simulation vivante (sinon elle s'arrête et les orbites figent)
   useEffect(() => {
-    if (!graphRef.current) return
-
-    const fg = graphRef.current
-    const NODES = graphData.nodes
-    const LINKS = graphData.links
-
-    // Aucune force de lien (les lignes sont cachées et rien ne tire)
-    fg.d3Force('link', null)
-
-    // Répulsion douce entre technologies (pour les espacer sur l'orbite)
-    const charge = fg.d3Force('charge')
-    if (charge) charge.strength(-60)
-
-    // Centrage très léger (sécurité, n'a quasi aucun effet)
-    const center = fg.d3Force('center')
-    if (center) center.strength(0.01)
-
-    // Simulation qui ne s'arrête jamais, avec alpha plancher
-    const keepAlive = setInterval(() => {
-    if (graphRef.current) {
+    const interval = setInterval(() => {
+      if (graphRef.current) {
         graphRef.current.d3ReheatSimulation()
-    }
+      }
     }, 2000)
+    return () => clearInterval(interval)
+  }, [])
 
-    // Map tech → parent
-    const parentOf = new Map()
-    LINKS.forEach((link) => {
-        const s =
-        typeof link.source === 'object'
-            ? link.source
-            : NODES.find((n) => n.id === link.source)
-        const t =
-        typeof link.target === 'object'
-            ? link.target
-            : NODES.find((n) => n.id === link.target)
-        if (!s || !t) return
-        if (s.group === 'category' && t.group === 'tech') parentOf.set(t.id, s)
-        if (t.group === 'category' && s.group === 'tech') parentOf.set(s.id, t)
-    })
-
-    const ORBIT_RADIUS = 78
-    const ORBIT_STRENGTH = 0.12
-    const TANGENTIAL_STRENGTH = 0.3
-
-    const orbitForce = (alpha) => {
-        NODES.forEach((node) => {
-        if (node.group !== 'tech') return
-        const parent = parentOf.get(node.id)
-        if (!parent) return
-        if (!Number.isFinite(parent.fx) || !Number.isFinite(parent.fy)) return
-        if (!Number.isFinite(node.x) || !Number.isFinite(node.y)) return
-
-        const dx = node.x - parent.fx
-        const dy = node.y - parent.fy
-        const dist = Math.sqrt(dx * dx + dy * dy) || 1
-
-        const radialForce = (dist - ORBIT_RADIUS) * ORBIT_STRENGTH
-        const ux = dx / dist
-        const uy = dy / dist
-        const tx = -uy
-        const ty = ux
-
-        node.vx =
-            (node.vx || 0) -
-            ux * radialForce * alpha +
-            tx * TANGENTIAL_STRENGTH * alpha
-        node.vy =
-            (node.vy || 0) -
-            uy * radialForce * alpha +
-            ty * TANGENTIAL_STRENGTH * alpha
-        })
-    }
-
-    fg.d3Force('orbit', orbitForce)
-    fg.d3ReheatSimulation()
-
-    // Recadre automatiquement la vue sur tout le graphe
+  // Recadrer automatiquement après le chargement
+  useEffect(() => {
     const timer = setTimeout(() => {
-        if (graphRef.current) graphRef.current.zoomToFit(400, 80)
-    }, 1200)
-
+      if (graphRef.current) graphRef.current.zoomToFit(600, 60)
+    }, 1000)
     return () => clearTimeout(timer)
-    }, [graphData])
+  }, [])
+
+  // Mise à jour des positions à chaque tick — c'est ça qui crée l'orbite
+  const handleEngineTick = () => {
+    graphData.nodes.forEach((node) => {
+      if (node.group !== 'tech') return
+      const parent = graphData.parentOf.get(node.id)
+      if (!parent || !Number.isFinite(parent.fx)) return
+
+      node.orbitAngle += node.orbitSpeed
+      const newX = parent.fx + Math.cos(node.orbitAngle) * ORBIT_RADIUS
+      const newY = parent.fy + Math.sin(node.orbitAngle) * ORBIT_RADIUS
+      node.x = newX
+      node.y = newY
+      node.fx = newX
+      node.fy = newY
+    })
+  }
 
   const handleNodeClick = (node) => {
     setSelectedNode(node)
   }
 
   const drawNode = (node, ctx, globalScale) => {
-    // Garde-fou : au tout premier tick, node.x/node.y peuvent être undefined
     if (!Number.isFinite(node.x) || !Number.isFinite(node.y)) return
 
     const radius = NODE_RADIUS[node.group] || 12
@@ -231,78 +180,65 @@ function ToolboxGraph() {
     const fontSize = Math.max(10 / globalScale, 3)
     const label = node.label
 
-    // Halo autour du nœud central
     if (isCentral) {
-        const gradient = ctx.createRadialGradient(
-        node.x,
-        node.y,
-        radius,
-        node.x,
-        node.y,
-        radius + 12
-        )
-        gradient.addColorStop(0, 'rgba(37, 99, 235, 0.5)')
-        gradient.addColorStop(1, 'rgba(37, 99, 235, 0)')
-        ctx.beginPath()
-        ctx.arc(node.x, node.y, radius + 12, 0, 2 * Math.PI)
-        ctx.fillStyle = gradient
-        ctx.fill()
+      const gradient = ctx.createRadialGradient(
+        node.x, node.y, radius,
+        node.x, node.y, radius + 12
+      )
+      gradient.addColorStop(0, 'rgba(37, 99, 235, 0.5)')
+      gradient.addColorStop(1, 'rgba(37, 99, 235, 0)')
+      ctx.beginPath()
+      ctx.arc(node.x, node.y, radius + 12, 0, 2 * Math.PI)
+      ctx.fillStyle = gradient
+      ctx.fill()
     }
 
-    // Cercle principal
     ctx.beginPath()
     ctx.arc(node.x, node.y, radius, 0, 2 * Math.PI)
     ctx.fillStyle = node.color
     ctx.fill()
 
-    // Bordure subtile
     ctx.strokeStyle = isDark
-        ? 'rgba(255, 255, 255, 0.2)'
-        : 'rgba(15, 23, 42, 0.15)'
+      ? 'rgba(255, 255, 255, 0.2)'
+      : 'rgba(15, 23, 42, 0.15)'
     ctx.lineWidth = 1.5 / globalScale
     ctx.stroke()
 
-    // Logo dans le cercle pour les technologies
     if (isTech) {
-        const img = imageCache.current[node.id]
-        if (img) {
+      const img = imageCache.current[node.id]
+      if (img) {
         const size = radius * 1.3
         ctx.drawImage(img, node.x - size / 2, node.y - size / 2, size, size)
-        } else {
-        // Fallback : première lettre du nom
+      } else {
         ctx.font = `bold ${fontSize * 1.4}px Sans-Serif`
         ctx.textAlign = 'center'
         ctx.textBaseline = 'middle'
         ctx.fillStyle = '#ffffff'
         ctx.fillText(label[0], node.x, node.y)
-        }
+      }
     }
 
-    // Étiquette
     ctx.font = `600 ${fontSize}px Sans-Serif`
     ctx.textAlign = 'center'
 
     if (isCentral) {
-        ctx.textBaseline = 'middle'
-        ctx.fillStyle = '#ffffff'
-        ctx.fillText(label, node.x, node.y)
+      ctx.textBaseline = 'middle'
+      ctx.fillStyle = '#ffffff'
+      ctx.fillText(label, node.x, node.y)
     } else {
-        const labelY = node.y + radius + 5 / globalScale
-        ctx.textBaseline = 'top'
-
-        ctx.lineWidth = 3 / globalScale
-        ctx.strokeStyle = isDark ? '#0f172a' : '#ffffff'
-        ctx.strokeText(label, node.x, labelY)
-
-        ctx.fillStyle = isDark ? '#e2e8f0' : '#0f172a'
-        ctx.fillText(label, node.x, labelY)
+      const labelY = node.y + radius + 5 / globalScale
+      ctx.textBaseline = 'top'
+      ctx.lineWidth = 3 / globalScale
+      ctx.strokeStyle = isDark ? '#0f172a' : '#ffffff'
+      ctx.strokeText(label, node.x, labelY)
+      ctx.fillStyle = isDark ? '#e2e8f0' : '#0f172a'
+      ctx.fillText(label, node.x, labelY)
     }
-    }
+  }
 
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_300px]">
 
-      {/* Graphe */}
       <div className="relative h-[600px] w-full overflow-hidden rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
         <ForceGraph2D
           ref={graphRef}
@@ -311,30 +247,16 @@ function ToolboxGraph() {
           nodeCanvasObjectMode={() => 'replace'}
           nodeLabel={() => ''}
           linkVisibility={() => false}
-          linkColor={(link) => {
-            const sg = typeof link.source === 'object' ? link.source.group : null
-            const tg = typeof link.target === 'object' ? link.target.group : null
-            if (sg === 'central' || tg === 'central') {
-              return isDark ? '#3b82f6' : '#2563eb'
-            }
-            return isDark ? '#475569' : '#cbd5e1'
-          }}
-          linkWidth={(link) => {
-            const sg = typeof link.source === 'object' ? link.source.group : null
-            const tg = typeof link.target === 'object' ? link.target.group : null
-            if (sg === 'central' || tg === 'central') return 2
-            return 1
-          }}
           backgroundColor={isDark ? '#0f172a' : '#ffffff'}
           onNodeClick={handleNodeClick}
+          onEngineTick={handleEngineTick}
           cooldownTicks={Infinity}
-          d3AlphaDecay={0.02}
+          d3AlphaDecay={0.001}
           d3VelocityDecay={0.3}
           minZoom={0.4}
           maxZoom={3}
         />
 
-        {/* Légende */}
         <div className="pointer-events-none absolute bottom-4 left-4 rounded-lg border border-slate-200 bg-white/90 px-3 py-2 text-xs backdrop-blur dark:border-slate-700 dark:bg-slate-950/90">
           <div className="flex items-center gap-2">
             <span className="h-2.5 w-2.5 rounded-full bg-blue-900" />
@@ -351,7 +273,6 @@ function ToolboxGraph() {
         </div>
       </div>
 
-      {/* Panneau de détail */}
       <div className="flex flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
         {selectedNode ? (
           <>
