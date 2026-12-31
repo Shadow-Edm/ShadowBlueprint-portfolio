@@ -2,30 +2,9 @@ import { useRef, useEffect, useState, useMemo } from 'react'
 import ForceGraph2D from 'react-force-graph-2d'
 import { toolboxData } from '../data/toolboxData'
 import { useTheme } from '../context/ThemeContext'
+import { useLanguage } from '../context/LanguageContext'
 
-const nodeDescriptions = {
-  stack: 'Vue d’ensemble de ma stack technique. Clique sur une technologie pour en savoir plus.',
-  frontend: 'Technologies pour construire des interfaces utilisateur modernes et réactives.',
-  backend: 'Technologies pour construire des applications côté serveur et des API robustes.',
-  mobile: 'Technologies pour développer des applications mobiles multiplateformes.',
-  db: 'Systèmes de gestion de bases de données relationnelles.',
-  tools: 'Outils de développement, de versioning, de test et de déploiement.',
-  react: 'Bibliothèque JavaScript pour construire des interfaces utilisateur interactives.',
-  tailwind: 'Framework CSS utility-first pour créer des designs modernes et responsives.',
-  bootstrap: 'Framework CSS avec composants préconstruits et grille responsive.',
-  laravel: 'Framework PHP MVC avec Eloquent, authentification et système de queues.',
-  php: 'Langage de programmation côté serveur, utilisé pour le développement web.',
-  flutter: 'Framework mobile multiplateforme de Google, basé sur Dart.',
-  dart: 'Langage de programmation utilisé avec Flutter pour le développement mobile.',
-  postgres: 'Système de gestion de bases de données relationnelles open source.',
-  mysql: 'SGBD relationnel populaire, utilisé avec Laravel et WampServer.',
-  git: 'Système de contrôle de version distribué pour suivre les modifications de code.',
-  github: 'Plateforme d’hébergement de code et de collaboration avec Git.',
-  docker: 'Plateforme de conteneurisation pour déployer des applications de manière isolée.',
-  vite: 'Outil de build rapide pour les projets frontend modernes.',
-  postman: 'Outil de test et de documentation d’API.',
-  java: 'Langage de programmation orienté objet, utilisé pour des applications robustes.',
-}
+
 
 const NODE_RADIUS = {
   central: 28,
@@ -40,6 +19,7 @@ const ORBIT_SPEED = 0.012     // vitesse angulaire (radians / tick)
 
 function ToolboxGraph() {
   const { theme } = useTheme()
+  const { t } = useLanguage()
   const [selectedNode, setSelectedNode] = useState(null)
   const isDark = theme === 'dark'
   const graphRef = useRef()
@@ -257,18 +237,19 @@ function ToolboxGraph() {
           maxZoom={3}
         />
 
+        {/* Légende */}
         <div className="pointer-events-none absolute bottom-4 left-4 rounded-lg border border-slate-200 bg-white/90 px-3 py-2 text-xs backdrop-blur dark:border-slate-700 dark:bg-slate-950/90">
           <div className="flex items-center gap-2">
             <span className="h-2.5 w-2.5 rounded-full bg-blue-900" />
-            <span className="text-slate-600 dark:text-slate-300">Stack</span>
+            <span className="text-slate-600 dark:text-slate-300">{t('toolbox.legendStack')}</span>
           </div>
           <div className="mt-1 flex items-center gap-2">
             <span className="h-2.5 w-2.5 rounded-full bg-blue-600" />
-            <span className="text-slate-600 dark:text-slate-300">Catégorie</span>
+            <span className="text-slate-600 dark:text-slate-300">{t('toolbox.legendCategory')}</span>
           </div>
           <div className="mt-1 flex items-center gap-2">
             <span className="h-2.5 w-2.5 rounded-full bg-blue-400" />
-            <span className="text-slate-600 dark:text-slate-300">Technologie</span>
+            <span className="text-slate-600 dark:text-slate-300">{t('toolbox.legendTech')}</span>
           </div>
         </div>
       </div>
@@ -286,22 +267,23 @@ function ToolboxGraph() {
               </h3>
             </div>
             <p className="text-sm leading-7 text-slate-600 dark:text-slate-300">
-              {nodeDescriptions[selectedNode.id] ||
-                'Technologie utilisée dans mes projets.'}
+              {selectedNode
+                ? t(`toolbox.descriptions.${selectedNode.id}`)
+                : t('toolbox.hint')}
             </p>
             <button
               type="button"
               onClick={() => setSelectedNode(null)}
               className="mt-auto rounded-lg border border-slate-200 px-4 py-2 text-sm font-medium text-slate-600 transition hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
             >
-              Fermer
+              {t('toolbox.close')}
             </button>
           </>
         ) : (
           <div className="flex flex-1 flex-col items-center justify-center text-center">
             <div className="text-4xl">👆</div>
             <p className="mt-3 text-sm leading-6 text-slate-500 dark:text-slate-400">
-              Clique sur un nœud du graphe pour voir sa description.
+              {t('toolbox.hint')}
             </p>
           </div>
         )}

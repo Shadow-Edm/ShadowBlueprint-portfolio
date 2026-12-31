@@ -2,11 +2,14 @@ import { useState } from 'react'
 import { NavLink, Link } from 'react-router'
 import { FaSun, FaMoon } from 'react-icons/fa'
 import ShadowBlueprintIcon from './ShadowBlueprintIcon'
+import LanguageSwitcher from '../context/LanguageSwitcher'
 import { useTheme } from '../context/ThemeContext'
+import { useLanguage } from '../context/LanguageContext'
 
 function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false)
   const { theme, toggleTheme } = useTheme()
+  const { t } = useLanguage()
   const closeMenu = () => setMenuOpen(false)
 
   const desktopLink = ({ isActive }) =>
@@ -39,18 +42,20 @@ function Navbar() {
         </Link>
 
         <div className="hidden items-center gap-8 md:flex">
-          <NavLink to="/" end className={desktopLink}>Accueil</NavLink>
-          <NavLink to="/about" className={desktopLink}>À propos</NavLink>
-          <NavLink to="/projects" className={desktopLink}>Projets</NavLink>
-          <NavLink to="/contact" className={desktopLink}>Contact</NavLink>
+          <NavLink to="/" end className={desktopLink}>{t('nav.home')}</NavLink>
+          <NavLink to="/about" className={desktopLink}>{t('nav.about')}</NavLink>
+          <NavLink to="/projects" className={desktopLink}>{t('nav.projects')}</NavLink>
+          <NavLink to="/contact" className={desktopLink}>{t('nav.contact')}</NavLink>
         </div>
 
         <div className="hidden items-center gap-2 md:flex">
+          <LanguageSwitcher />
+
           <button
             type="button"
             onClick={toggleTheme}
             className="rounded-lg p-2 text-slate-600 transition hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
-            aria-label={theme === 'dark' ? 'Activer le mode clair' : 'Activer le mode sombre'}
+            aria-label={theme === 'dark' ? t('nav.themeLight') : t('nav.themeDark')}
           >
             {theme === 'dark' ? <FaSun /> : <FaMoon />}
           </button>
@@ -65,23 +70,25 @@ function Navbar() {
               }`
             }
           >
-            Voir mon CV
+            {t('nav.cv')}
           </NavLink>
 
           <Link
             to="/cv?print=1"
             className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-blue-700"
           >
-            Télécharger PDF
+            {t('nav.download')}
           </Link>
         </div>
 
         <div className="flex items-center gap-2 md:hidden">
+          <LanguageSwitcher />
+
           <button
             type="button"
             onClick={toggleTheme}
             className="rounded-lg p-2 text-slate-600 transition hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
-            aria-label={theme === 'dark' ? 'Activer le mode clair' : 'Activer le mode sombre'}
+            aria-label={theme === 'dark' ? t('nav.themeLight') : t('nav.themeDark')}
           >
             {theme === 'dark' ? <FaSun /> : <FaMoon />}
           </button>
@@ -90,7 +97,7 @@ function Navbar() {
             type="button"
             onClick={() => setMenuOpen(!menuOpen)}
             className="rounded-lg p-2 text-slate-700 transition hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
-            aria-label="Ouvrir le menu"
+            aria-label={t('nav.menu')}
             aria-expanded={menuOpen}
           >
             {menuOpen ? (
@@ -109,17 +116,17 @@ function Navbar() {
       {menuOpen && (
         <div className="border-t border-slate-200 bg-white px-6 py-5 dark:border-slate-800 dark:bg-slate-950 md:hidden">
           <div className="flex flex-col gap-2">
-            <NavLink to="/" end onClick={closeMenu} className={mobileLink}>Accueil</NavLink>
-            <NavLink to="/about" onClick={closeMenu} className={mobileLink}>À propos</NavLink>
-            <NavLink to="/projects" onClick={closeMenu} className={mobileLink}>Projets</NavLink>
-            <NavLink to="/contact" onClick={closeMenu} className={mobileLink}>Contact</NavLink>
+            <NavLink to="/" end onClick={closeMenu} className={mobileLink}>{t('nav.home')}</NavLink>
+            <NavLink to="/about" onClick={closeMenu} className={mobileLink}>{t('nav.about')}</NavLink>
+            <NavLink to="/projects" onClick={closeMenu} className={mobileLink}>{t('nav.projects')}</NavLink>
+            <NavLink to="/contact" onClick={closeMenu} className={mobileLink}>{t('nav.contact')}</NavLink>
 
             <NavLink
               to="/cv"
               onClick={closeMenu}
               className="rounded-lg border border-slate-300 px-4 py-3 text-center text-sm font-semibold text-slate-700 transition hover:border-blue-600 hover:text-blue-600 dark:border-slate-700 dark:text-slate-300"
             >
-              Voir mon CV
+              {t('nav.cv')}
             </NavLink>
 
             <Link
@@ -127,7 +134,7 @@ function Navbar() {
               onClick={closeMenu}
               className="rounded-lg bg-blue-600 px-4 py-3 text-center text-sm font-semibold text-white transition hover:bg-blue-700"
             >
-              Télécharger mon CV PDF
+              {t('nav.download')}
             </Link>
           </div>
         </div>

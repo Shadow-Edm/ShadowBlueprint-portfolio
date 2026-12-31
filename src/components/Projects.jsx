@@ -11,16 +11,18 @@ import {
 } from 'react-icons/fa'
 
 import { SiPhp } from 'react-icons/si'
+import { useLanguage } from '../context/LanguageContext'
 
 function Projects() {
   const [selectedImageIndex, setSelectedImageIndex] = useState(null)
+  const { t } = useLanguage()
 
   const mainProject = {
-    title: 'EtudiLog Douala',
-    category: 'Plateforme web',
-    description:
-      "Plateforme numérique de mise en relation entre étudiants et propriétaires de logements à proximité des établissements d'enseignement supérieur de Douala.",
+    id: 'etudilog',
     image: '/projects/etudilog-accueil.png',
+    category: t('projects.etudilog.category'),
+    title: t('projects.etudilog.title'),
+    description: t('projects.etudilog.description'),
     technologies: [
       { name: 'Laravel', icon: FaLaravel },
       { name: 'PHP', icon: SiPhp },
@@ -32,22 +34,22 @@ function Projects() {
 
   const screenshots = [
     {
+      id: 'accueil',
       image: '/projects/etudilog-accueil.png',
-      title: 'Page d’accueil',
-      description:
-        'Présentation de la plateforme et recherche rapide de logements.',
+      title: t('projects.screenshots.accueil.title'),
+      description: t('projects.screenshots.accueil.description'),
     },
     {
+      id: 'logements',
       image: '/projects/etudilog-logements.png',
-      title: 'Logements',
-      description:
-        'Consultation des annonces et des informations sur les logements.',
+      title: t('projects.screenshots.logements.title'),
+      description: t('projects.screenshots.logements.description'),
     },
     {
+      id: 'apropos',
       image: '/projects/etudilog-apropos.png',
-      title: 'Présentation',
-      description:
-        'Section présentant le fonctionnement et les avantages de la plateforme.',
+      title: t('projects.screenshots.apropos.title'),
+      description: t('projects.screenshots.apropos.description'),
     },
   ]
 
@@ -71,13 +73,23 @@ function Projects() {
   useEffect(() => {
     const handleKeyDown = (event) => {
       if (selectedImageIndex === null) return
-      if (event.key === 'Escape') closeLightbox()
-      if (event.key === 'ArrowLeft') showPreviousImage()
-      if (event.key === 'ArrowRight') showNextImage()
+      if (event.key === 'Escape') setSelectedImageIndex(null)
+      if (event.key === 'ArrowLeft') {
+        setSelectedImageIndex((currentIndex) => {
+          if (currentIndex === null) return null
+          return currentIndex === 0 ? screenshots.length - 1 : currentIndex - 1
+        })
+      }
+      if (event.key === 'ArrowRight') {
+        setSelectedImageIndex((currentIndex) => {
+          if (currentIndex === null) return null
+          return currentIndex === screenshots.length - 1 ? 0 : currentIndex + 1
+        })
+      }
     }
     window.addEventListener('keydown', handleKeyDown)
     return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [selectedImageIndex])
+  }, [selectedImageIndex, screenshots.length])
 
   useEffect(() => {
     if (selectedImageIndex !== null) {
@@ -100,14 +112,13 @@ function Projects() {
 
           <div className="mx-auto mb-16 max-w-3xl text-center">
             <p className="mb-3 text-sm font-semibold uppercase tracking-wider text-blue-600 dark:text-blue-400">
-              Mes projets
+              {t('projects.eyebrow')}
             </p>
             <h2 className="text-3xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-4xl">
-              Des projets concrets pour mettre mes compétences en pratique
+              {t('projects.title')}
             </h2>
             <p className="mt-5 text-lg leading-8 text-slate-600 dark:text-slate-300">
-              Voici quelques projets sur lesquels j'ai travaillé pour
-              développer mes compétences en développement web et mobile.
+              {t('projects.description')}
             </p>
           </div>
 
@@ -117,20 +128,20 @@ function Projects() {
               type="button"
               onClick={() => openLightbox(0)}
               className="group relative block w-full cursor-zoom-in overflow-hidden bg-slate-900 text-left"
-              aria-label="Agrandir la capture de la page d'accueil"
+              aria-label={`${t('projects.zoomButton')} ${mainProject.title}`}
             >
               <img
                 src={mainProject.image}
-                alt="Capture d'écran de la page d'accueil d'EtudiLog Douala"
+                alt={mainProject.title}
                 className="h-auto w-full object-cover object-top transition duration-700 group-hover:scale-[1.01]"
               />
               <div className="absolute left-5 top-5">
                 <span className="rounded-full bg-blue-600 px-4 py-2 text-sm font-semibold text-white shadow-lg">
-                  Projet principal
+                  {t('projects.mainBadge')}
                 </span>
               </div>
               <div className="absolute bottom-5 right-5 rounded-lg bg-black/60 px-4 py-2 text-sm font-medium text-white opacity-0 backdrop-blur-sm transition duration-300 group-hover:opacity-100">
-                Cliquer pour agrandir
+                {t('projects.zoomHint')}
               </div>
             </button>
 
@@ -143,7 +154,7 @@ function Projects() {
                     </span>
                     <span className="h-1 w-1 rounded-full bg-slate-300 dark:bg-slate-600" />
                     <span className="text-sm text-slate-500 dark:text-slate-400">
-                      Projet personnel
+                      {t('projects.personalProject')}
                     </span>
                   </div>
 
@@ -179,7 +190,7 @@ function Projects() {
                     className="inline-flex items-center justify-center gap-2 rounded-xl bg-slate-900 px-5 py-3 text-sm font-semibold text-white transition hover:bg-blue-700 dark:bg-white dark:text-slate-900 dark:hover:bg-blue-500 dark:hover:text-white"
                   >
                     <FaGithub className="text-lg" />
-                    Voir sur GitHub
+                    {t('projects.viewOnGithub')}
                   </a>
                 </div>
               </div>
@@ -190,24 +201,24 @@ function Projects() {
           <div className="mt-16">
             <div className="mb-8">
               <h3 className="text-2xl font-bold text-slate-900 dark:text-white">
-                Aperçu de l'application
+                {t('projects.previewTitle')}
               </h3>
               <p className="mt-2 text-slate-600 dark:text-slate-300">
-                Quelques interfaces de la plateforme EtudiLog Douala.
+                {t('projects.previewDescription')}
               </p>
             </div>
 
             <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
               {screenshots.map((screenshot, index) => (
                 <div
-                  key={screenshot.title}
+                  key={screenshot.id}
                   className="group overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl dark:border-slate-800 dark:bg-slate-900"
                 >
                   <button
                     type="button"
                     onClick={() => openLightbox(index)}
                     className="relative block w-full cursor-zoom-in overflow-hidden bg-slate-100 text-left dark:bg-slate-800"
-                    aria-label={`Agrandir la capture ${screenshot.title}`}
+                    aria-label={`${t('projects.zoomButton')} ${screenshot.title}`}
                   >
                     <img
                       src={screenshot.image}
@@ -216,7 +227,7 @@ function Projects() {
                     />
                     <div className="absolute inset-0 flex items-center justify-center bg-black/0 transition duration-300 group-hover:bg-black/20">
                       <span className="rounded-lg bg-black/70 px-4 py-2 text-sm font-medium text-white opacity-0 backdrop-blur-sm transition duration-300 group-hover:opacity-100">
-                        Agrandir
+                        {t('projects.zoomButton')}
                       </span>
                     </div>
                   </button>
@@ -237,14 +248,13 @@ function Projects() {
           <div className="mt-20">
             <div className="rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-8 text-center dark:border-slate-700 dark:bg-slate-900">
               <p className="text-sm font-semibold uppercase tracking-wider text-blue-600 dark:text-blue-400">
-                Prochainement
+                {t('projects.upcoming.eyebrow')}
               </p>
               <h3 className="mt-2 text-2xl font-bold text-slate-900 dark:text-white">
-                D'autres projets seront bientôt disponibles
+                {t('projects.upcoming.title')}
               </h3>
               <p className="mx-auto mt-3 max-w-2xl text-slate-600 dark:text-slate-300">
-                Je continue à développer de nouveaux projets web et mobiles
-                afin d'enrichir progressivement mon portfolio.
+                {t('projects.upcoming.description')}
               </p>
             </div>
           </div>
@@ -258,13 +268,13 @@ function Projects() {
           onClick={closeLightbox}
           role="dialog"
           aria-modal="true"
-          aria-label="Aperçu des captures EtudiLog"
+          aria-label={t('projects.galleryLabel')}
         >
           <button
             type="button"
             onClick={closeLightbox}
             className="absolute right-4 top-4 z-20 flex h-11 w-11 items-center justify-center rounded-full bg-white/10 text-xl text-white transition hover:bg-white/20 sm:right-6 sm:top-6"
-            aria-label="Fermer la galerie"
+            aria-label={t('projects.closeGallery')}
           >
             <FaTimes />
           </button>
@@ -276,7 +286,7 @@ function Projects() {
               showPreviousImage()
             }}
             className="absolute left-3 top-1/2 z-20 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full bg-white/10 text-xl text-white backdrop-blur-sm transition hover:bg-white/20 sm:left-6 sm:h-14 sm:w-14"
-            aria-label="Image précédente"
+            aria-label={t('projects.previousImage')}
           >
             <FaChevronLeft />
           </button>
@@ -288,7 +298,7 @@ function Projects() {
               showNextImage()
             }}
             className="absolute right-3 top-1/2 z-20 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full bg-white/10 text-xl text-white backdrop-blur-sm transition hover:bg-white/20 sm:right-6 sm:h-14 sm:w-14"
-            aria-label="Image suivante"
+            aria-label={t('projects.nextImage')}
           >
             <FaChevronRight />
           </button>

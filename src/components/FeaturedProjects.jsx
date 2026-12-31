@@ -1,19 +1,22 @@
 import { Link } from 'react-router'
+import { useLanguage } from '../context/LanguageContext'
 
 function FeaturedProjects() {
+  const { t } = useLanguage()
+
   return (
     <section className="bg-slate-100 px-6 py-24 dark:bg-slate-900 lg:px-8">
       <div className="mx-auto max-w-7xl">
 
         <div className="mx-auto mb-16 max-w-3xl text-center">
           <p className="mb-3 text-sm font-semibold uppercase tracking-wider text-blue-600 dark:text-blue-400">
-            Projets phares
+            {t('featured.eyebrow')}
           </p>
           <h2 className="text-3xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-4xl">
-            Quelques réalisations récentes
+            {t('featured.title')}
           </h2>
           <p className="mt-5 text-lg leading-8 text-slate-600 dark:text-slate-300">
-            Un aperçu de projets concrets qui mettent en pratique mes compétences.
+            {t('featured.description')}
           </p>
         </div>
 
@@ -32,14 +35,13 @@ function FeaturedProjects() {
             </div>
             <div className="p-6">
               <p className="text-sm font-semibold uppercase tracking-wider text-blue-600 dark:text-blue-400">
-                Plateforme web
+                {t('featured.etudilog.category')}
               </p>
               <h3 className="mt-2 text-xl font-bold text-slate-900 dark:text-white">
-                EtudiLog Douala
+                {t('featured.etudilog.title')}
               </h3>
               <p className="mt-3 text-sm leading-6 text-slate-600 dark:text-slate-300">
-                Plateforme de mise en relation entre étudiants et propriétaires
-                de logements à proximité des établissements de Douala.
+                {t('featured.etudilog.description')}
               </p>
               <div className="mt-4 flex flex-wrap gap-2">
                 {['Laravel', 'PHP', 'PostgreSQL', 'Tailwind'].map((tech) => (
@@ -66,14 +68,13 @@ function FeaturedProjects() {
             </div>
             <div className="p-6">
               <p className="text-sm font-semibold uppercase tracking-wider text-blue-600 dark:text-blue-400">
-                Application mobile
+                {t('featured.mobile.category')}
               </p>
               <h3 className="mt-2 text-xl font-bold text-slate-900 dark:text-white">
-                Suivi des licences informatiques
+                {t('featured.mobile.title')}
               </h3>
               <p className="mt-3 text-sm leading-6 text-slate-600 dark:text-slate-300">
-                Application Flutter pour le suivi des licences et de
-                l'obsolescence des équipements informatiques.
+                {t('featured.mobile.description')}
               </p>
               <div className="mt-4 flex flex-wrap gap-2">
                 {['Flutter', 'Dart'].map((tech) => (
@@ -95,7 +96,7 @@ function FeaturedProjects() {
             to="/projects"
             className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-6 py-3 text-sm font-semibold text-white transition hover:bg-blue-700"
           >
-            Voir tous mes projets
+            {t('featured.viewAll')}
           </Link>
         </div>
 

@@ -1,5 +1,8 @@
 import { useEffect } from 'react'
 import { Link } from 'react-router'
+import { useLanguage } from '../context/LanguageContext'
+import LanguageSwitcher from '../context/LanguageSwitcher'
+import { translations } from '../i18n/translations'
 
 import {
   FaArrowLeft,
@@ -15,21 +18,33 @@ import {
 } from 'react-icons/fa'
 
 import ShadowBlueprintIcon from '../components/ShadowBlueprintIcon'
-import ToolboxGraph from '../components/ToolboxGraph'
-
+import { cvData } from '../data/cvData'
 
 function CV() {
+  const { lang } = useLanguage()
+  const cvLocale = cvData[lang] ? lang : 'fr'
+  const data = cvData[cvLocale]
+  const translate = (key) => {
+    if (!key.startsWith('cv.')) return key
+
+    const value = key.split('.').reduce((current, segment) => {
+      if (current && typeof current === 'object' && segment in current) {
+        return current[segment]
+      }
+      return undefined
+    }, translations[cvLocale])
+
+    return typeof value === 'string' ? value : key
+  }
+
   const handlePrint = () => {
     window.print()
   }
 
-  // Auto-print si l'URL contient ?print=1
   useEffect(() => {
     const params = new URLSearchParams(window.location.search)
     if (params.get('print') === '1') {
-      const timer = setTimeout(() => {
-        window.print()
-      }, 500)
+      const timer = setTimeout(() => window.print(), 500)
       return () => clearTimeout(timer)
     }
   }, [])
@@ -50,6 +65,7 @@ function CV() {
             className="flex items-center text-xl font-bold tracking-tight text-slate-900"
           >
             <ShadowBlueprintIcon size={38} />
+
             <span>
               <span className="text-blue-600">&lt;</span>
               ShadowBlueprint
@@ -60,12 +76,14 @@ function CV() {
 
           <div className="flex items-center gap-3">
 
+            <LanguageSwitcher />
+
             <Link
               to="/"
               className="hidden items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 sm:flex"
             >
               <FaArrowLeft />
-              Portfolio
+              {translate(data.ui.back)}
             </Link>
 
             <button
@@ -76,11 +94,11 @@ function CV() {
               <FaDownload />
 
               <span className="hidden sm:inline">
-                Télécharger en PDF
+                {translate(data.ui.download)}
               </span>
 
               <span className="sm:hidden">
-                PDF
+                {translate(data.ui.downloadShort)}
               </span>
             </button>
 
@@ -100,20 +118,20 @@ function CV() {
 
         <div className="mx-auto max-w-6xl overflow-hidden rounded-2xl bg-white shadow-xl">
 
-          <CVHeader />
+          <CVHeader data={data.header} translate={translate} />
 
           <div className="grid lg:grid-cols-[0.9fr_1.5fr]">
 
             <aside className="border-b border-slate-200 bg-slate-50 p-6 sm:p-8 lg:border-b-0 lg:border-r lg:p-10">
 
-              <CVLeftColumn />
+              <CVLeftColumn data={data} translate={translate} />
 
             </aside>
 
 
             <div className="p-6 sm:p-8 lg:p-10">
 
-              <CVRightColumn />
+              <CVRightColumn data={data} translate={translate} />
 
             </div>
 
@@ -141,7 +159,7 @@ function CV() {
 
           {/* EN-TÊTE */}
 
-          <CVHeader />
+          <CVHeader data={data.header} translate={translate} />
 
 
           {/* CORPS DU CV */}
@@ -153,7 +171,7 @@ function CV() {
 
             <aside className="cv-print-left">
 
-              <CVLeftColumn />
+              <CVLeftColumn data={data} translate={translate} />
 
             </aside>
 
@@ -162,7 +180,7 @@ function CV() {
 
             <div className="cv-print-right">
 
-              <CVRightColumn />
+              <CVRightColumn data={data} translate={translate} />
 
             </div>
 
@@ -178,7 +196,7 @@ function CV() {
       ====================================================== */}
 
       <footer className="cv-no-print py-8 text-center text-sm text-slate-500">
-        © {new Date().getFullYear()} Edmond Daryl — Portfolio
+        © {new Date().getFullYear()} {data.header.footerName} — {translate(data.ui.back)}
       </footer>
 
     </div>
@@ -190,7 +208,7 @@ function CV() {
    EN-TÊTE COMMUN
 ========================================================= */
 
-function CVHeader() {
+function CVHeader({ data, translate }) {
   return (
     <section className="cv-header bg-slate-950 px-6 py-8 text-white sm:px-10 lg:px-14">
 
@@ -199,15 +217,15 @@ function CVHeader() {
         <div>
 
           <p className="mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-blue-400 sm:text-sm">
-            Curriculum Vitae
+            {translate(data.title)}
           </p>
 
           <h1 className="text-3xl font-bold tracking-tight sm:text-4xl lg:text-5xl">
-            DJIAHA EDMOND DARYL
+            {data.name}
           </h1>
 
           <p className="mt-2 text-lg font-medium text-slate-300 sm:text-xl">
-            Développeur logiciel
+            {translate(data.role)}
           </p>
 
         </div>
@@ -216,24 +234,24 @@ function CVHeader() {
         <div className="space-y-2 text-sm text-slate-300 sm:space-y-3">
 
           <a
-            href="mailto:djiahaedmond@gmail.com"
+            href={`mailto:${data.email}`}
             className="flex items-center gap-3"
           >
             <FaEnvelope className="shrink-0 text-blue-400" />
-            <span>edmond@djiahadev.me</span>
+            <span>{data.email}</span>
           </a>
 
           <a
-            href="tel:+237693332799"
+            href={`tel:${data.phone.replaceAll(' ', '')}`}
             className="flex items-center gap-3"
           >
             <FaPhone className="shrink-0 text-blue-400" />
-            <span>+237 693 332 799</span>
+            <span>{data.phone}</span>
           </a>
 
           <div className="flex items-center gap-3">
             <FaMapMarkerAlt className="shrink-0 text-blue-400" />
-            <span>Douala, Cameroun</span>
+            <span>{translate(data.location)}</span>
           </div>
 
         </div>
@@ -249,7 +267,7 @@ function CVHeader() {
    COLONNE GAUCHE
 ========================================================= */
 
-function CVLeftColumn() {
+function CVLeftColumn({ data, translate }) {
   return (
     <div>
 
@@ -258,22 +276,19 @@ function CVLeftColumn() {
       <section className="cv-section">
 
         <SectionTitle icon={FaCode}>
-          Profil
+          {translate(data.profile.title)}
         </SectionTitle>
 
-        <p className="text-sm leading-7 text-slate-600">
-          Titulaire d’un Brevet de Technicien Supérieur en Génie
-          Logiciel et poursuivant mon parcours en licence, je mets
-          ma motivation et mon dynamisme au service du développement
-          informatique.
-        </p>
-
-        <p className="mt-4 text-sm leading-7 text-slate-600">
-          Curieux et assidu, j’apprécie le travail en équipe et je
-          cherche constamment à améliorer mes compétences techniques
-          afin de contribuer efficacement aux projets qui me sont
-          confiés.
-        </p>
+        {data.profile.paragraphs.map((paragraph, index) => (
+          <p
+            key={paragraph}
+            className={index === 0
+              ? 'text-sm leading-7 text-slate-600'
+              : 'mt-4 text-sm leading-7 text-slate-600'}
+          >
+            {translate(paragraph)}
+          </p>
+        ))}
 
       </section>
 
@@ -283,26 +298,17 @@ function CVLeftColumn() {
       <section className="cv-section mt-9">
 
         <SectionTitle>
-          Informations personnelles
+          {translate(data.personalInfo.title)}
         </SectionTitle>
 
         <div className="space-y-4 text-sm">
-
-          <InfoItem
-            label="Date de naissance"
-            value="29 Juin 2001"
-          />
-
-          <InfoItem
-            label="Lieu de naissance"
-            value="Douala"
-          />
-
-          <InfoItem
-            label="État civil"
-            value="Célibataire"
-          />
-
+          {data.personalInfo.items.map((item) => (
+            <InfoItem
+              key={item.id}
+              label={translate(item.label)}
+              value={item.value}
+            />
+          ))}
         </div>
 
       </section>
@@ -313,30 +319,19 @@ function CVLeftColumn() {
       <section className="cv-section mt-9">
 
         <SectionTitle icon={FaGraduationCap}>
-          Formation
+          {translate(data.education.title)}
         </SectionTitle>
 
         <div className="space-y-7">
-
-          <EducationItem
-            date="Juin 2026"
-            title="BTS en Génie Logiciel"
-            school="ISPL / INUBIL — Douala"
-            detail="Bonamoussadi-Sable"
-          />
-
-          <EducationItem
-            date="Oct. 2020 — Fév. 2021"
-            title="Infographie 2D"
-            school="Localhost Academy — Douala"
-          />
-
-          <EducationItem
-            date="Juin 2018"
-            title="Baccalauréat D"
-            school="Lycée Bilingue de Bépanda — Douala"
-          />
-
+          {data.education.items.map((item) => (
+            <EducationItem
+              key={item.id}
+              date={translate(item.date)}
+              title={translate(item.title)}
+              school={item.school}
+              detail={item.detail}
+            />
+          ))}
         </div>
 
       </section>
@@ -347,21 +342,17 @@ function CVLeftColumn() {
       <section className="cv-section mt-9">
 
         <SectionTitle>
-          Langues
+          {translate(data.languages.title)}
         </SectionTitle>
 
         <div className="space-y-3">
-
-          <SkillLine
-            name="Français"
-            level="Couramment"
-          />
-
-          <SkillLine
-            name="Anglais"
-            level="Basique"
-          />
-
+          {data.languages.items.map((item) => (
+            <SkillLine
+              key={item.id}
+              name={translate(item.name)}
+              level={translate(item.level)}
+            />
+          ))}
         </div>
 
       </section>
@@ -372,15 +363,13 @@ function CVLeftColumn() {
       <section className="cv-section mt-9">
 
         <SectionTitle>
-          Loisirs
+          {translate(data.interests.title)}
         </SectionTitle>
 
         <div className="flex flex-wrap gap-2">
-
-          <Tag>Musique</Tag>
-          <Tag>Lectures</Tag>
-          <Tag>Nouvelles technologies</Tag>
-
+          {data.interests.items.map((interest) => (
+            <Tag key={interest}>{translate(interest)}</Tag>
+          ))}
         </div>
 
       </section>
@@ -394,7 +383,7 @@ function CVLeftColumn() {
    COLONNE DROITE
 ========================================================= */
 
-function CVRightColumn() {
+function CVRightColumn({ data, translate }) {
   return (
     <div>
 
@@ -403,168 +392,84 @@ function CVRightColumn() {
       <section className="cv-section">
 
         <SectionTitle icon={FaTools}>
-          Compétences
+          {translate(data.skills.title)}
         </SectionTitle>
 
         <div className="grid gap-7 sm:grid-cols-2">
-
-          <SkillGroup
-            title="Développement web"
-            skills={[
-              'HTML5',
-              'CSS3',
-              'PHP 8',
-              'JavaScript — notions',
-              'Création et structuration de pages web',
-            ]}
-          />
-
-          <SkillGroup
-            title="Programmation"
-            skills={[
-              'Langage C',
-              'Java — bases',
-              'Dart',
-              'Bases de l’algorithmique',
-            ]}
-          />
-
-          <SkillGroup
-            title="Frameworks"
-            skills={[
-              'Flutter',
-              'Laravel',
-              'Tailwind CSS',
-              'Bootstrap',
-            ]}
-          />
-
-          <SkillGroup
-            title="Réseaux informatiques"
-            skills={[
-              'Adressage IP statique et dynamique',
-              'DHCP',
-              'Notions de configuration réseau',
-            ]}
-          />
-
+          {data.skills.groups.map((group) => (
+            <SkillGroup
+              key={group.id}
+              title={translate(group.title)}
+              skills={group.items.map((skill) => translate(skill))}
+            />
+          ))}
         </div>
 
       </section>
 
 
-      {/* Outils — remplacé par le graphe interactif */}
-      <section className="cv-section mt-10 cv-no-print">
-        <SectionTitle icon={FaTools}>
-          Boîte à outils interactive
-        </SectionTitle>
-
-        <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-900">
-          <ToolboxGraph />
-        </div>
-      </section>
-
+      {/* Outils */}
 
       <section className="cv-section mt-10">
+
         <SectionTitle icon={FaTools}>
-          Outils
+          {translate(data.tools.title)}
         </SectionTitle>
 
         <div className="flex flex-wrap gap-2">
-          <Tag>Git</Tag>
-          <Tag>GitHub</Tag>
-          <Tag>WampServer</Tag>
-          <Tag>MySQL</Tag>
+          {data.tools.items.map((tool) => (
+            <Tag key={tool}>{tool}</Tag>
+          ))}
         </div>
+
       </section>
+
 
       {/* Projets */}
 
       <section className="cv-section mt-10">
 
         <SectionTitle icon={FaProjectDiagram}>
-          Projets réalisés
+          {translate(data.projects.title)}
         </SectionTitle>
 
+        {data.projects.items.map((project, index) => (
+          <div
+            key={project.id}
+            className={`cv-project rounded-xl border border-slate-200 bg-slate-50 p-5 sm:p-6 ${
+              index > 0 ? 'mt-5' : ''
+            }`}
+          >
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+              <div>
+                <h3 className="text-lg font-bold text-slate-900">
+                  {translate(project.title)}
+                </h3>
+                <p className="mt-1 text-sm font-medium text-blue-600">
+                  {translate(project.description)}
+                </p>
+              </div>
 
-        {/* EtudiLog */}
-
-        <div className="cv-project rounded-xl border border-slate-200 bg-slate-50 p-5 sm:p-6">
-
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-
-            <div>
-
-              <h3 className="text-lg font-bold text-slate-900">
-                EtudiLog Douala
-              </h3>
-
-              <p className="mt-1 text-sm font-medium text-blue-600">
-                Plateforme de mise en relation étudiants / propriétaires
-                de logements
-              </p>
-
+              {project.url && (
+                <a
+                  href={project.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 text-sm font-semibold text-slate-600"
+                >
+                  <FaGithub />
+                  {translate(project.linkLabel)}
+                </a>
+              )}
             </div>
 
-            <a
-              href="https://github.com/Shadow-Edm/EtudiLog_Douala"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 text-sm font-semibold text-slate-600"
-            >
-              <FaGithub />
-              GitHub
-            </a>
-
+            <ul className="mt-5 space-y-2 text-sm leading-6 text-slate-600">
+              {project.details.map((detail) => (
+                <li key={detail}>• {translate(detail)}</li>
+              ))}
+            </ul>
           </div>
-
-
-          <ul className="mt-5 space-y-2 text-sm leading-6 text-slate-600">
-
-            <li>
-              • Conception d'une plateforme web avec Laravel
-            </li>
-
-            <li>
-              • Gestion des utilisateurs, annonces immobilières et
-              demandes de visite
-            </li>
-
-            <li>
-              • Utilisation de MySQL et Tailwind CSS
-            </li>
-
-          </ul>
-
-        </div>
-
-
-        {/* Application mobile */}
-
-        <div className="cv-project mt-5 rounded-xl border border-slate-200 bg-slate-50 p-5 sm:p-6">
-
-          <h3 className="text-lg font-bold text-slate-900">
-            Application mobile de suivi des licences informatiques
-          </h3>
-
-          <p className="mt-1 text-sm font-medium text-blue-600">
-            Suivi des licences et de l'obsolescence des équipements
-          </p>
-
-          <ul className="mt-5 space-y-2 text-sm leading-6 text-slate-600">
-
-            <li>
-              • Conception d'une application mobile avec Flutter
-            </li>
-
-            <li>
-              • Gestion et suivi des informations liées aux équipements
-              informatiques
-            </li>
-
-          </ul>
-
-        </div>
+        ))}
 
       </section>
 
