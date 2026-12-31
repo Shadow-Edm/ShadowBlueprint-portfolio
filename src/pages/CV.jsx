@@ -196,7 +196,7 @@ function CV() {
       ====================================================== */}
 
       <footer className="cv-no-print py-8 text-center text-sm text-slate-500">
-        © {new Date().getFullYear()} {data.header.footerName} — {translate(data.ui.back)}
+        © {new Date().getFullYear()} {data.header.footerName}
       </footer>
 
     </div>

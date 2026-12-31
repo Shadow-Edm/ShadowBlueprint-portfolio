@@ -8,7 +8,7 @@ export const cvData = {
     header: {
       title: 'cv.header.title',
       name: 'DJIAHA EDMOND DARYL',
-      footerName: 'Edmond Daryl',
+      footerName: 'Edmond Djiaha. Tous droits réservés.',
       role: 'cv.header.role',
       email: 'edmond@djiahadev.me',
       phone: '+237 693 332 799',
@@ -144,7 +144,7 @@ export const cvData = {
     header: {
       title: 'cv.header.title',
       name: 'DJIAHA EDMOND DARYL',
-      footerName: 'Edmond Daryl',
+      footerName: 'Edmond Djiaha. All rights reserved.',
       role: 'cv.header.role',
       email: 'edmond@djiahadev.me',
       phone: '+237 693 332 799',

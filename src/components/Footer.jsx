@@ -86,8 +86,7 @@ function Footer() {
         <div className="my-10 h-px bg-slate-800" />
 
         <div className="flex flex-col gap-4 text-center text-sm text-slate-500 sm:flex-row sm:items-center sm:justify-between sm:text-left">
-          <p>© {currentYear} Edmond. {t('footer.copyright')}</p>
-          <p>{t('footer.builtWith')}</p>
+          <p>© {currentYear} Edmond Djiaha. {t('footer.copyright')}</p>
         </div>
 
       </div>

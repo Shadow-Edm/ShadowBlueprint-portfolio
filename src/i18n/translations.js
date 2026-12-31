@@ -417,7 +417,6 @@ export const translations = {
       findMeDescription:
         'Retrouvez mes projets et mon parcours professionnel en ligne.',
       copyright: 'Tous droits réservés.',
-      builtWith: 'Conçu avec React & Tailwind CSS.',
     },
   },
 
@@ -812,7 +811,6 @@ export const translations = {
       findMeDescription:
         'Find my projects and my professional background online.',
       copyright: 'All rights reserved.',
-      builtWith: 'Built with React & Tailwind CSS.',
     },
   },
 }
