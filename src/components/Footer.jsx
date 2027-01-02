@@ -64,7 +64,9 @@ function Footer() {
               </a>
 
               <a
-                href="#"
+                href="https://www.linkedin.com/in/djiaha-edmond-daryl/"
+                target="_blank"
+                rel="noopener noreferrer"
                 aria-label="LinkedIn"
                 className="flex h-10 w-10 items-center justify-center rounded-lg border border-slate-700 text-sm font-bold text-slate-300 transition hover:border-blue-500 hover:bg-blue-500 hover:text-white"
               >

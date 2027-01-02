@@ -403,6 +403,9 @@ export const translations = {
         message: 'Message',
         messagePlaceholder: 'Écrivez votre message...',
         submit: 'Envoyer le message',
+        sending: 'Envoi en cours...',
+        success: 'Message envoyé ! Je vous réponds rapidement.',
+        error: 'Une erreur est survenue. Réessayez ou contactez-moi par email.',
       },
     },
 
@@ -800,6 +803,9 @@ export const translations = {
         message: 'Message',
         messagePlaceholder: 'Write your message...',
         submit: 'Send message',
+        sending: 'Sending...',
+        success: 'Message sent! I will get back to you shortly.',
+        error: 'Something went wrong. Please try again or contact me by email.',
       },
     },
 

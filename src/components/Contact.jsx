@@ -1,7 +1,37 @@
+import { useState } from 'react'
 import { useLanguage } from '../context/LanguageContext'
 
 function Contact() {
   const { t } = useLanguage()
+  const [status, setStatus] = useState('idle') // 'idle' | 'submitting' | 'success' | 'error'
+
+  const handleSubmit = async (event) => {
+    event.preventDefault()
+    setStatus('submitting')
+
+    const formData = new FormData(event.target)
+    formData.append('access_key', import.meta.env.VITE_WEB3FORMS_KEY)
+
+    try {
+      const response = await fetch('https://api.web3forms.com/submit', {
+        method: 'POST',
+        body: formData,
+      })
+
+      const data = await response.json()
+
+      if (data.success) {
+        setStatus('success')
+        event.target.reset()
+      } else {
+        console.error('Web3Forms error:', data)
+        setStatus('error')
+      }
+    } catch (error) {
+      console.error('Network error:', error)
+      setStatus('error')
+    }
+  }
 
   return (
     <section
@@ -90,7 +120,7 @@ function Contact() {
                   GitHub
                 </a>
                 <a
-                  href="https://www.linkedin.com/in/edmond-daryl-djiaha-21897a334/"
+                  href="https://www.linkedin.com/in/djiaha-edmond-daryl/"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="rounded-lg border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:border-blue-600 hover:bg-blue-600 hover:text-white dark:border-slate-700 dark:text-slate-300"
@@ -102,14 +132,14 @@ function Contact() {
           </div>
 
           <div className="rounded-2xl border border-slate-200 bg-slate-50 p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-8">
-            <form className="space-y-6">
+            <form className="space-y-6" onSubmit={handleSubmit}>
 
               <div>
                 <label htmlFor="name" className="mb-2 block text-sm font-semibold text-slate-700 dark:text-slate-200">
                   {t('contact.form.name')}
                 </label>
                 <input
-                  id="name" type="text"
+                  id="name" name="name" type="text" required
                   placeholder={t('contact.form.namePlaceholder')}
                   className="w-full rounded-lg border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 dark:border-slate-700 dark:bg-slate-950 dark:text-white dark:placeholder:text-slate-500"
                 />
@@ -120,7 +150,7 @@ function Contact() {
                   {t('contact.form.email')}
                 </label>
                 <input
-                  id="email" type="email"
+                  id="email" name="email" type="email" required
                   placeholder={t('contact.form.emailPlaceholder')}
                   className="w-full rounded-lg border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 dark:border-slate-700 dark:bg-slate-950 dark:text-white dark:placeholder:text-slate-500"
                 />
@@ -131,7 +161,7 @@ function Contact() {
                   {t('contact.form.subject')}
                 </label>
                 <input
-                  id="subject" type="text"
+                  id="subject" name="subject" type="text" required
                   placeholder={t('contact.form.subjectPlaceholder')}
                   className="w-full rounded-lg border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 dark:border-slate-700 dark:bg-slate-950 dark:text-white dark:placeholder:text-slate-500"
                 />
@@ -142,18 +172,39 @@ function Contact() {
                   {t('contact.form.message')}
                 </label>
                 <textarea
-                  id="message" rows="5"
+                  id="message" name="message" rows="5" required
                   placeholder={t('contact.form.messagePlaceholder')}
                   className="w-full resize-none rounded-lg border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 dark:border-slate-700 dark:bg-slate-950 dark:text-white dark:placeholder:text-slate-500"
                 />
               </div>
 
+              <input
+                type="checkbox"
+                name="botcheck"
+                className="hidden"
+                style={{ display: 'none' }}
+              />
+
               <button
                 type="submit"
-                className="w-full rounded-lg bg-blue-600 px-6 py-3 text-sm font-semibold text-white transition hover:bg-blue-700 hover:shadow-lg hover:shadow-blue-600/20"
+                disabled={status === 'submitting'}
+                className="w-full rounded-lg bg-blue-600 px-6 py-3 text-sm font-semibold text-white transition hover:bg-blue-700 hover:shadow-lg hover:shadow-blue-600/20 disabled:cursor-not-allowed disabled:opacity-60"
               >
-                {t('contact.form.submit')}
+                {status === 'submitting' ? t('contact.form.sending') : t('contact.form.submit')}
               </button>
+
+              {status === 'success' && (
+                <p className="rounded-lg bg-green-50 px-4 py-3 text-sm font-medium text-green-700 dark:bg-green-500/10 dark:text-green-400">
+                  {t('contact.form.success')}
+                </p>
+              )}
+
+              {status === 'error' && (
+                <p className="rounded-lg bg-red-50 px-4 py-3 text-sm font-medium text-red-700 dark:bg-red-500/10 dark:text-red-400">
+                  {t('contact.form.error')}
+                </p>
+              )}
+
             </form>
           </div>
 
